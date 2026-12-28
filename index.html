@@ -1,0 +1,524 @@
+<!doctype html>
+<html data-edition="web-preview" lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Furry Tier Maker</title>
+  <link rel="stylesheet" href="./styles.css?v=0.6.4-r1" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">FT</div>
+        <div>
+          <div class="brand-title">Furry Tier Maker</div>
+          <div class="brand-version" data-version="0.6.4-r1">v0.6.4-r1 · vista previa</div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button id="tierListTab" class="tab active" type="button">Tier List</button>
+        <button id="quickStartTab" class="tab" type="button">Quick Start</button>
+        <button id="preferenceGameTab" class="tab" type="button">Preference Games</button>
+      </nav>
+      <div class="top-actions">
+        <span id="saveState" class="save-state">Cargando…</span>
+        
+        <button id="undoBtn" class="btn secondary" title="Ctrl+Z" disabled>↶ Deshacer</button>
+        <button id="redoBtn" class="btn secondary" title="Ctrl+Y" disabled>↷ Rehacer</button>
+        <button id="statsBtn" class="btn secondary">Estadísticas</button>
+        <button id="exportImageBtn" class="btn secondary">Exportar imagen</button>
+        <button id="exportBtn" class="btn secondary">Exportar JSON</button>
+        <label class="btn secondary file-btn">Importar JSON<input id="importInput" type="file" accept="application/json,.json" hidden></label>
+        <button id="authorRanking" class="btn secondary" type="button" hidden>Ranking del autor</button>
+        <button id="changelogBtn" class="btn secondary" type="button">Novedades</button>
+        
+        <button id="appearanceBtn" class="btn secondary" title="Apariencia" aria-label="Apariencia">⚙</button>
+        <div id="languagePicker"></div>
+      </div>
+    </header>
+    <dialog id="changelogDialog" aria-labelledby="changelogHeading">
+      <form method="dialog" class="changelog-heading">
+        <h2 id="changelogHeading">Novedades</h2><button class="btn secondary">Cerrar</button>
+      </form>
+      <div id="changelogEntries"></div>
+    </dialog>
+    <dialog id="appearance">
+      <form method="dialog">
+        <h2>Apariencia</h2>
+        <label>Interfaz y texto <input type="range" name="ui" min="85" max="120" step="5"><output></output></label>
+        <label>Botones <input type="range" name="buttons" min="85" max="120" step="5"><output></output></label>
+        <label>Tarjetas <input type="range" name="cards" min="70" max="150" step="5"><output></output></label>
+        <label class="appearance-fit">Ajuste de imagen
+          <select name="imageFit">
+            <option value="contain">Centrada</option>
+            <option value="cover-top">Rellenar desde arriba</option>
+          </select>
+        </label>
+        <button class="btn secondary" type="button" id="resetAppearance">Restablecer</button>
+        <button class="btn">Cerrar</button>
+      </form>
+    </dialog>
+
+
+    <div id="franchiseOrganizerPopover" class="franchise-organizer-popover" hidden>
+      <div class="franchise-organizer-head">
+        <div><strong>Organizar por franquicias</strong><span id="franchiseOrganizerSummary" class="muted">—</span></div>
+        <button id="franchiseOrganizerCancel" type="button" class="icon-btn" title="Cerrar">×</button>
+      </div>
+      <input id="franchiseOrganizerSearch" class="search" type="search" placeholder="Buscar franquicia…" />
+      <div class="franchise-organizer-tools">
+        <button id="franchiseOrganizerAll" class="mini-btn" type="button">Seleccionar todas</button>
+        <button id="franchiseOrganizerNone" class="mini-btn" type="button">Ninguna</button>
+        <label class="franchise-organizer-sort">Orden
+          <select id="franchiseOrganizerSort">
+            <option value="alpha-asc">A → Z</option>
+            <option value="alpha-desc">Z → A</option>
+            <option value="count-desc">Más imágenes primero</option>
+            <option value="count-asc">Menos imágenes primero</option>
+          </select>
+        </label>
+      </div>
+      <div id="franchiseOrganizerList" class="franchise-organizer-list"></div>
+      <div class="franchise-organizer-foot">
+        <span class="muted">Solo cambia qué personajes se muestran; no mueve ni reclasifica nada.</span>
+        <button id="franchiseOrganizerApply" class="btn" type="button">Aplicar</button>
+      </div>
+    </div>
+
+    <div class="workspace panel-right" id="workspace">
+      <main class="tier-area">
+        <div class="tier-toolbar">
+          <div class="catalog-overview">
+            <div class="catalog-overview-line"><span><strong id="catalogStats">—</strong> <span class="muted">personajes activos</span></span><button id="franchiseOrganizerBtn" class="btn secondary franchise-organizer-inline" type="button">Franquicias: todas</button><div class="catalog-global-search" role="search"><input id="catalogGlobalSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar personaje o franquicia…" aria-label="Buscar personaje o franquicia en la Tier List"/><button id="catalogGlobalSearchClear" type="button" class="catalog-global-search-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda" hidden>×</button><span id="catalogGlobalSearchCount" class="catalog-global-search-count" hidden></span></div></div>
+            <div id="progressSummary" class="muted">—</div>
+          </div>
+          <div class="toolbar-actions">
+            <label class="ft040-position-toggle" title="Mostrar u ocultar el número de posición global en las tarjetas"><input id="tierShowPositionsToggle" type="checkbox" checked /> <span>Ver # posiciones</span></label>
+            <button id="addTierBtn" class="btn secondary">+ Añadir tier</button>
+            <button id="adjustTopsBtn" class="btn secondary" type="button">Ajustar personajes a TOPs</button>
+            <button id="panelPositionBtn" class="btn secondary">Panel: derecha</button>
+            <button id="collapsePanelBtn" class="btn secondary">Contraer panel</button>
+          </div>
+        </div>
+        <div id="tiers" class="tiers"></div>
+      </main>
+
+      <div id="panelResizer" class="panel-resizer" title="Arrastra para cambiar el ancho del panel"></div>
+
+      <aside id="uncategorizedPanel" class="uncat-panel" aria-label="Panel de personajes">
+        <div id="bottomHeightHandle" class="dock-handle dock-height" role="separator" tabindex="0" aria-label="Altura del panel inferior" aria-orientation="horizontal" aria-controls="uncategorizedPanel" hidden></div>
+        <div class="uncat-header">
+          <div>
+            <div class="uncat-title">Sin clasificar</div>
+            <div id="uncatCount" class="muted">—</div>
+          </div>
+          <div class="panel-head-actions">
+            <button id="randomBtn" class="mini-btn" type="button" title="Escoger un personaje al azar">🎲 Azar</button>
+            <button id="discoveryToggleBtn" class="mini-btn" type="button" title="Oculta nombre y franquicia hasta revelar">Descubrimiento: OFF</button>
+            <button id="detailToggleBtn" class="mini-btn" type="button" title="Mostrar u ocultar la vista detalle">Detalle: ON</button>
+            <button id="floatingDetailBtn" class="mini-btn" type="button" title="Mantener una vista grande flotante que sigue al personaje seleccionado">Flotante: OFF</button>
+            <button id="resetPanelSizeBtn" class="mini-btn" type="button" hidden>Restablecer tamaño</button>
+            <button id="closePanelBtn" class="icon-btn" type="button" title="Ocultar panel" aria-label="Ocultar panel">×</button>
+          </div>
+        </div>
+
+        <section id="detailPreview" class="detail-preview">
+          <div class="detail-image-wrap"><img id="detailImage" alt="Vista detalle" /></div>
+          <div class="detail-meta">
+            <div id="detailName" class="detail-name">Selecciona un personaje</div>
+            <div id="detailFranchise" class="detail-franchise">—</div>
+            <div class="detail-actions"><button id="detailPrevBtn" class="btn secondary detail-nav-btn" type="button" title="Personaje anterior">←</button><button id="detailNextBtn" class="btn secondary detail-nav-btn" type="button" title="Personaje siguiente">→</button><button id="revealDetailBtn" class="btn secondary" type="button" hidden>Revelar</button><button id="openDetailBtn" class="btn secondary" type="button" disabled title="Abrir la imagen completa en grande">Ver grande</button></div>
+          </div>
+          <div id="detailHeightResizer" class="detail-height-resizer" title="Arrastra para cambiar la altura de la vista detalle"><span></span></div>
+        </section>
+
+        <div id="bottomDetailHandle" class="dock-handle dock-width" role="separator" tabindex="0" aria-label="Ancho de la sección de detalle" aria-orientation="vertical" aria-controls="detailPreview" hidden></div>
+        <div id="pendingPane" class="pending-pane">
+        <input id="searchInput" class="search" placeholder="Buscar nombre, saga, archivo…" />
+        <div class="filters">
+          <select id="sourceFilter"><option value="">Todas las fuentes</option></select>
+          <select id="categoryFilter"><option value="">Todas las categorías</option></select>
+          <select id="franchiseFilter"><option value="">Todas las franquicias</option></select>
+          <select id="identityFilter">
+            <option value="">Identificación: todas</option>
+            <option value="identified">Identificados</option>
+            <option value="review">Por revisar</option>
+          </select>
+          <div class="pending-order"><button id="pendingShuffle" class="mini-btn">Barajar</button><button id="pendingAlpha" class="mini-btn">A → Z</button></div>
+        </div>
+        <button id="quickClearScope" class="btn secondary quick-clear-scope" type="button" hidden>Limpiar selección temporal</button>
+        <div id="uncatGrid" class="uncat-grid dropzone" data-tier="__uncategorized"></div>
+        <button id="loadMoreBtn" class="btn secondary load-more" hidden>Cargar más</button>
+
+        <section id="archiveSection" class="archive-section">
+          <button id="archiveToggleBtn" class="archive-header" type="button">
+            <span>Archivados</span><span id="archiveCount" class="archive-count">0</span><span id="archiveChevron">▸</span>
+          </button>
+          <div id="archiveBody" class="archive-body" hidden>
+            <p class="muted archive-help">Arrastra aquí imágenes repetidas. Puedes restaurarlos cuando quieras.</p>
+            <div id="archiveGrid" class="archive-grid dropzone" data-tier="__archived"></div>
+          </div>
+        </section>
+        </div>
+      </aside>
+
+      <button id="expandPanelBtn" class="expand-panel" hidden>Sin clasificar <span id="collapsedCount"></span></button>
+    </div>
+  </div>
+
+  <section id="quickWorkspace" class="quick-workspace wide" aria-labelledby="quickHeading" hidden>
+    <div class="quick-intro">
+      <h1 id="quickHeading">Inicio rápido</h1>
+      <p>Prepara una selección para clasificar o descubre personajes del catálogo.</p>
+    </div>
+    <div class="quick-controls">
+      <label>Tamaño de la selección
+        <select id="quickCount"><option>10</option><option selected>25</option><option>50</option><option>100</option><option value="all">Todos</option></select>
+      </label>
+      <label><input id="quickPending" type="checkbox" checked> Solo pendientes</label>
+      <label><input id="quickAlpha" type="checkbox" checked> Ordenar alfabéticamente</label>
+      <label><input id="quickWide" type="checkbox" checked> Ajustar cuadrícula al ancho de la ventana</label>
+      <div id="quickFilters">
+        <input id="qSearch" type="search" class="search" placeholder="Buscar personaje o franquicia…">
+        <select id="qSource" aria-label="Fuente"></select><select id="qCategory" aria-label="Categoría"></select>
+        <select id="qFranchise" aria-label="Franquicia"></select><select id="qIdentity" aria-label="Identificación"></select>
+        <select id="qCompany" aria-label="Compañía"></select><select id="qSpecies" aria-label="Especie"></select>
+        <button class="mini-btn" id="qReset">Limpiar filtros</button>
+      </div>
+      <div class="quick-actions">
+        <button id="quickShuffle" class="btn" type="button">Generar selección</button>
+        <button id="quickRank" class="btn secondary" type="button" disabled>Clasificar la selección</button>
+        
+        <button id="quickGames" class="btn secondary" type="button">Ir a minijuegos</button>
+      </div>
+      <p id="quickStatus" class="muted" role="status"></p>
+    </div>
+    <div id="quickCards" class="quick-cards" aria-label="Personajes de la selección"></div>
+    <button id="quickMore" class="btn secondary" type="button" hidden>Mostrar más</button>
+  </section>
+
+  <section id="preferenceWorkspace" class="preference-workspace" hidden>
+    <div class="pg-shell">
+      <section id="pgSetupPanel" class="pg-setup-card">
+        <div class="pg-hero">
+          <div>
+            <span class="pg-kicker">A/B</span>
+            <h1>¿Qué zona quieres poner a prueba?</h1>
+            <p>Escoge el alcance y el tipo de duelo. El juego usa tu orden actual como punto de partida y busca comparaciones útiles sin mostrarte las matemáticas.</p>
+          </div>
+          <div id="pgResumeBox" class="pg-resume-box" hidden>
+            <strong>Hay una sesión en progreso</strong>
+            <span id="pgResumeText">—</span>
+            <button id="pgResumeBtn" class="btn" type="button">Continuar sesión</button>
+          </div>
+        </div>
+
+        <div class="pg-setup-grid">
+          <div class="pg-setup-block">
+            <h2>1 · Alcance</h2>
+            <div class="pg-choice-cards" id="pgScopeChoices">
+              <button class="pg-choice-card active" type="button" data-pg-scope="tier"><strong>Un tier</strong><span>Ordena una sola fila.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-scope="section"><strong>Una sección</strong><span>Varios tiers consecutivos.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-scope="all"><strong>Toda la escala</strong><span>Los 16 tiers principales.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-scope="random"><strong>Random</strong><span>El juego elige una zona útil.</span></button>
+            </div>
+            <div id="pgScopeTierFields" class="pg-scope-fields">
+              <label>Tier<select id="pgTierSingle"></select></label>
+            </div>
+            <div id="pgScopeSectionFields" class="pg-scope-fields" hidden>
+              <label>Desde<select id="pgTierFrom"></select></label>
+              <label>Hasta<select id="pgTierTo"></select></label>
+            </div>
+          </div>
+
+          <div class="pg-setup-block">
+            <h2>2 · Tipo de juego</h2>
+            <div class="pg-choice-cards pg-mode-cards" id="pgModeChoices">
+              <button class="pg-choice-card active" type="button" data-pg-mode="order"><strong>Ordenar</strong><span>Vecinos y rivales cercanos.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-mode="recalibrate"><strong>Recalibrar</strong><span>Empieza con cruces aleatorios de toda la zona y termina afinando puestos cercanos.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-mode="validate"><strong>Long Range</strong><span>Comprueba si están en el tier correcto usando saltos de 1–2 tiers.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-mode="boundary"><strong>Tier Fight</strong><span>Últimos de arriba contra primeros de abajo.</span></button>
+            </div>
+            <label id="pgBoundaryWindowWrap" class="pg-inline-field" hidden>Ventana de frontera
+              <select id="pgBoundaryWindow"><option value="10" selected>10 + 10</option><option value="20">20 + 20</option><option value="30">30 + 30</option><option value="40">40 + 40</option><option value="50">50 + 50</option></select>
+            </label>
+            <div class="pg-depth-wrap">
+              <div class="pg-depth-head"><strong>Duración de la sesión</strong><span id="pgDepthEstimate" class="muted">Normal</span></div>
+              <div id="pgDepthChoices" class="pg-depth-choices">
+                <button type="button" class="pg-depth-choice" data-pg-depth="express"><strong>Express</strong><span>≈ 25% de decisiones</span></button>
+                <button type="button" class="pg-depth-choice" data-pg-depth="quick"><strong>Rápida</strong><span>≈ 50% de decisiones</span></button>
+                <button type="button" class="pg-depth-choice active" data-pg-depth="normal"><strong>Normal</strong><span>≈ 100% de decisiones</span></button>
+                <button type="button" class="pg-depth-choice" data-pg-depth="extended"><strong>Extendida</strong><span>≈ 150% de decisiones</span></button>
+                <button type="button" class="pg-depth-choice" data-pg-depth="deep"><strong>Profunda</strong><span>≈ 200% de decisiones</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pg-setup-block">
+            <h2>3 · Impacto en tu Tier List</h2>
+            <div class="pg-choice-cards pg-impact-cards" id="pgApplyChoices">
+              <button class="pg-choice-card" type="button" data-pg-apply="play"><strong>Solo jugar</strong><span>Aprende preferencias, no propone cambios.</span></button>
+              <button class="pg-choice-card active" type="button" data-pg-apply="preview"><strong>Vista previa</strong><span>El tablero se acomoda, tú confirmas al final.</span></button>
+              <button class="pg-choice-card" type="button" data-pg-apply="apply"><strong>Aplicar al terminar</strong><span>Prepara el nuevo orden para confirmarlo.</span></button>
+            </div>
+            <label class="pg-switch"><input id="pgAllowTierChanges" type="checkbox" checked /> <span>Permitir que los personajes crucen de tier dentro de la sección elegida</span></label>
+          </div>
+        </div>
+
+        <div class="pg-start-row">
+          <div id="pgSetupHint" class="muted">Consejo: para probar MARRY ME, empieza con “Un tier” + “Ordenar”.</div>
+          <button id="pgStartBtn" class="btn pg-start-btn" type="button">Comenzar A/B</button>
+        </div>
+      </section>
+
+      <section id="pgGamePanel" class="pg-game-panel" hidden>
+        <div class="pg-game-topbar">
+          <div>
+            <span id="pgPhaseLabel" class="pg-phase-chip">Calibración</span>
+            <strong id="pgSessionTitle">A/B</strong>
+            <span id="pgSessionSubtitle" class="muted">—</span>
+          </div>
+          <div class="pg-game-actions">
+            <label class="ft040-position-toggle compact" title="Mostrar u ocultar la posición provisional"><input id="pgShowPositionsToggle" type="checkbox" checked /> <span>Ver #</span></label>
+            <button id="pgUndoBtn" class="btn secondary ft040-undo-btn" type="button" disabled>↶ Deshacer <kbd>B</kbd></button>
+            <button id="pgFinishBtn" class="btn secondary" type="button">Finalizar y revisar</button>
+            <button id="pgExitBtn" class="btn secondary" type="button">Salir</button>
+          </div>
+        </div>
+
+        <div class="pg-progress"><div id="pgProgressBar"></div></div>
+        <div id="pgProgressText" class="pg-progress-text">Preparando duelo…</div>
+
+        <div class="pg-arena">
+          <article id="pgCardA" class="pg-duel-card" data-side="a">
+            <span class="pg-side-label">A</span>
+            <span id="pgRankA" class="ft040-pg-rank" hidden>#—</span>
+            <div class="pg-card-tools">
+              
+              <button type="button" data-pg-archive="a" title="Mandar a Archivados">📦 Archivar</button>
+            </div>
+            <div class="pg-duel-image"><img id="pgImageA" alt="Personaje A" /></div>
+            <h2 id="pgNameA">—</h2>
+            <div id="pgFranchiseA" class="muted">—</div>
+          </article>
+
+          <div class="pg-versus">
+            <span>VS</span>
+            <small id="pgPrompt">¿Cuál prefieres?</small>
+          </div>
+
+          <article id="pgCardB" class="pg-duel-card" data-side="b">
+            <span class="pg-side-label">B</span>
+            <span id="pgRankB" class="ft040-pg-rank" hidden>#—</span>
+            <div class="pg-card-tools">
+              
+              <button type="button" data-pg-archive="b" title="Mandar a Archivados">📦 Archivar</button>
+            </div>
+            <div class="pg-duel-image"><img id="pgImageB" alt="Personaje B" /></div>
+            <h2 id="pgNameB">—</h2>
+            <div id="pgFranchiseB" class="muted">—</div>
+          </article>
+        </div>
+
+        <div id="pgDecisionBar" class="pg-decision-bar">
+          <button type="button" class="pg-decision extreme" data-pg-choice="extreme-a" aria-keyshortcuts="Q"><span>🥵</span><strong>A domina</strong><kbd>Q</kbd></button>
+          <button type="button" class="pg-decision strong" data-pg-choice="strong-a" aria-keyshortcuts="W"><span>🔥</span><strong>A muchísimo</strong><kbd>W</kbd></button>
+          <button type="button" class="pg-decision" data-pg-choice="a" aria-keyshortcuts="E"><span>❤️</span><strong>Prefiero A</strong><kbd>E</kbd></button>
+          <button type="button" class="pg-decision slight" data-pg-choice="slight-a" aria-keyshortcuts="R ArrowLeft"><span>👈</span><strong>Me inclino por A</strong><kbd>R / ←</kbd></button>
+          <button type="button" class="pg-decision tie" data-pg-choice="tie" aria-keyshortcuts="Space ArrowDown"><span>🤝</span><strong>Empate</strong><kbd>Espacio / ↓</kbd></button>
+          <button type="button" class="pg-decision slight" data-pg-choice="slight-b" aria-keyshortcuts="U ArrowRight"><span>👉</span><strong>Me inclino por B</strong><kbd>U / →</kbd></button>
+          <button type="button" class="pg-decision" data-pg-choice="b" aria-keyshortcuts="I"><span>❤️</span><strong>Prefiero B</strong><kbd>I</kbd></button>
+          <button type="button" class="pg-decision strong" data-pg-choice="strong-b" aria-keyshortcuts="O"><span>🔥</span><strong>B muchísimo</strong><kbd>O</kbd></button>
+          <button type="button" class="pg-decision extreme" data-pg-choice="extreme-b" aria-keyshortcuts="P"><span>🥵</span><strong>B domina</strong><kbd>P</kbd></button>
+        </div>
+        <div id="pgShortcutLegend" class="ft040-shortcut-legend" aria-live="polite"></div>
+        <div class="pg-skip-row"><button id="pgSkipBtn" type="button" class="link-btn">Saltar esta comparación</button></div>
+
+        <section class="pg-board-section">
+          <div class="pg-board-head"><div><strong>Tablero de la sesión</strong><span id="pgBoardNote" class="muted">Orden provisional de la zona activa.</span></div><span id="pgDecisionCount" class="pg-count-chip">0 decisiones</span></div>
+          <div id="pgMiniBoard" class="pg-mini-board"></div>
+        </section>
+      </section>
+    </div>
+  </section>
+
+  <section id="floatingDetail" class="floating-detail" hidden>
+    <div id="floatingDetailHandle" class="floating-detail-handle">
+      <div><strong>Vista flotante</strong><div id="floatingDetailSubtitle" class="muted">Arrastra esta barra para moverla</div></div>
+      <button id="floatingDetailClose" class="icon-btn" type="button" title="Cerrar vista flotante">×</button>
+    </div>
+    <div class="floating-detail-canvas"><img id="floatingDetailImage" alt="Vista flotante del personaje" /></div>
+    <div class="floating-detail-meta">
+      <strong id="floatingDetailName">Selecciona un personaje</strong>
+      <span id="floatingDetailFranchise" class="muted">—</span>
+    </div>
+  </section>
+
+  <dialog id="tierDialog" class="modal">
+    <form method="dialog" id="tierForm">
+      <h2>Editar tier</h2>
+      <input type="hidden" id="tierId" />
+      <label>Nombre<input id="tierName" required /></label>
+      <label>Color<input id="tierColor" type="color" /></label>
+      <div class="modal-actions spread">
+        <div><button type="button" id="moveTierUpBtn" class="btn secondary">↑ Subir</button> <button type="button" id="moveTierDownBtn" class="btn secondary">↓ Bajar</button> <button type="button" id="deleteTierBtn" class="btn danger">Eliminar</button></div>
+        <div><button value="cancel" class="btn secondary">Cancelar</button><button id="saveTierBtn" value="default" class="btn">Guardar</button></div>
+      </div>
+    </form>
+  </dialog>
+
+
+
+
+
+  <dialog id="exportImageDialog" class="modal export-modal">
+    <form method="dialog" id="exportImageForm">
+      <h2>Exportar tierlist como imagen</h2>
+      <div class="export-grid">
+        <label>Formato
+          <select id="exportFormat"><option value="png">PNG</option><option value="webp">WebP</option></select>
+        </label>
+        <label>Ancho exacto
+          <select id="exportWidthPreset"><option value="1920">1920 px</option><option value="2560" selected>2560 px</option><option value="3840">3840 px</option><option value="custom">Personalizado</option></select>
+        </label>
+        <label id="exportCustomWidthWrap" hidden>Ancho exacto personalizado<input id="exportCustomWidth" type="number" min="800" max="8000" value="2560" /></label>
+        <label>Personajes por fila (10–40)<input id="exportColumns" type="number" min="10" max="40" step="1" value="16" /></label>
+        <label id="exportQualityWrap" hidden>Calidad WebP <span id="exportQualityValue">90%</span><input id="exportQuality" type="range" min="50" max="100" value="90" /></label>
+      </div>
+      <div class="export-options">
+        <label class="check"><input id="exportNames" type="checkbox" checked /> Incluir nombre</label>
+        <label class="check"><input id="exportFranchises" type="checkbox" checked /> Incluir franquicia</label>
+        <label class="check"><input id="exportTierTitles" type="checkbox" checked /> Incluir título del tier</label>
+        <label class="check"><input id="exportTierColors" type="checkbox" checked /> Incluir colores de tiers</label>
+        <label class="check"><input id="exportTierCount" type="checkbox" checked /> Incluir cantidad de personajes</label>
+        <label class="check"><input id="exportTierTop" type="checkbox" checked /> Incluir rango TOP configurado</label>
+        <label class="check"><input id="exportCrop" type="checkbox" /> Recortar al contenido si ninguna fila se llena</label>
+        <label class="check"><input id="exportSkipEmpty" type="checkbox" /> Omitir tiers vacíos</label>
+      </div>
+      <div class="notice">Las tarjetas de Furry Husbandos ya traen sus labels dentro de la imagen; esos textos no se pueden ocultar sin editar el archivo original.</div>
+      <div class="tier-picker-head"><strong>Tiers a exportar</strong><span><button type="button" id="exportSelectAll" class="link-btn">Todos</button> · <button type="button" id="exportSelectNone" class="link-btn">Ninguno</button></span></div>
+      <div id="exportTierPicker" class="tier-picker"></div>
+      <div id="exportPreview" class="progress-box" aria-live="polite"></div>
+      <div id="exportPartPlan" class="progress-box" aria-live="polite" hidden></div>
+      <div id="exportWarning" class="notice" role="alert" hidden></div>
+      <button type="button" id="exportUsePng" class="btn secondary" hidden>Usar PNG completo</button>
+      <label id="exportSplitWrap" class="check" hidden><input id="exportSplit" type="checkbox" /> Dividir WebP por tiers completos (sin cortar categorías)</label>
+      <div id="exportDownloads" aria-live="polite"></div>
+      <div id="exportStatus" class="progress-box" hidden></div>
+      <div class="modal-actions"><button value="cancel" class="btn secondary">Cancelar</button><button id="runExportBtn" type="button" class="btn">Exportar imagen</button></div>
+    </form>
+  </dialog>
+
+
+
+
+
+
+
+
+
+  <dialog id="statsDialog" class="modal stats-modal">
+    <form method="dialog">
+      <h2>Estadísticas de progreso</h2>
+      <div id="statsContent" class="stats-content"></div>
+      <div class="modal-actions"><button class="btn">Cerrar</button></div>
+    </form>
+  </dialog>
+
+
+  <dialog id="detailLightbox" class="modal detail-lightbox">
+    <form method="dialog">
+      <div class="detail-lightbox-head">
+        <div>
+          <h2 id="detailLightboxName">Vista detalle</h2>
+          <div id="detailLightboxFranchise" class="muted">—</div>
+        </div>
+        <div class="detail-lightbox-actions">
+          <div class="zoom-toolbar" aria-label="Controles de zoom">
+            <button id="zoomOutBtn" type="button" class="btn secondary" title="Alejar">−</button>
+            <button id="zoomFitBtn" type="button" class="btn secondary">Ajustar</button>
+            <button id="zoom100Btn" type="button" class="btn secondary">100%</button>
+            <button id="zoom200Btn" type="button" class="btn secondary">2×</button>
+            <button id="zoom300Btn" type="button" class="btn secondary">3×</button>
+            <button id="zoom400Btn" type="button" class="btn secondary">4×</button>
+            <button id="zoomInBtn" type="button" class="btn secondary" title="Acercar">+</button>
+            <span id="zoomLabel" class="zoom-label">Ajustar</span>
+          </div>
+          <button class="btn secondary">Cerrar</button>
+        </div>
+      </div>
+      <div id="detailLightboxCanvas" class="detail-lightbox-canvas">
+        <div id="detailLightboxStage" class="detail-lightbox-stage">
+          <img id="detailLightboxImage" alt="Vista ampliada del personaje" draggable="false" />
+        </div>
+      </div>
+      <div class="muted detail-lightbox-note">Archivo original disponible. Usa Ajustar, 100%, 2×, 3× o 4×. Con zoom puedes arrastrar la imagen para desplazarte; Ctrl + rueda también cambia el zoom.</div>
+    </form>
+  </dialog>
+
+
+
+  <dialog id="tierTopEditDialog" class="modal tier-top-dialog">
+    <form method="dialog" id="tierTopEditForm">
+      <h2>Editar rango TOP</h2>
+      <input id="tierTopEditId" type="hidden" />
+      <div id="tierTopEditName" class="tier-top-edit-name">—</div>
+      <div class="tier-top-edit-grid">
+        <label>Comienza en<input id="tierTopStart" type="number" readonly /></label>
+        <label>Termina en<input id="tierTopEnd" type="number" min="1" step="1" required /></label>
+      </div>
+      <p class="muted">El inicio se calcula automáticamente a partir del tier anterior. Los tiers siguientes se recorren para mantener rangos continuos.</p>
+      <div class="modal-actions"><button value="cancel" class="btn secondary">Cancelar</button><button id="saveTierTopBtn" type="button" class="btn">Guardar TOP</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="topAdjustDialog" class="modal top-adjust-dialog">
+    <form method="dialog">
+      <div class="dialog-head-row"><div><h2>Ajustar personajes a los TOPs</h2><div class="muted">Los excedentes siguen bajando en cascada. Además, puedes marcar individualmente qué tiers sí pueden completar sus huecos tomando únicamente los primeros personajes del tier inmediatamente inferior.</div></div><button class="btn secondary">Cerrar</button></div>
+      <div id="topAdjustSummary" class="notice"></div>
+      <div id="topAdjustPreview" class="top-adjust-preview"></div>
+      <div class="modal-actions spread"><div class="muted">El ajuste entra en el botón general “Deshacer”.</div><div><button value="cancel" class="btn secondary">Cancelar</button> <button id="applyTopAdjustBtn" type="button" class="btn">Empujar excedentes hacia abajo</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="pgResultDialog" class="modal pg-result-dialog">
+    <form method="dialog">
+      <div class="dialog-head-row"><div><h2>Resultado de la sesión</h2><div id="pgResultSubtitle" class="muted">—</div></div><button class="btn secondary">Cerrar</button></div>
+      <div id="pgResultStats" class="pg-result-stats"></div>
+      <div id="pgResultPreview" class="pg-result-preview"></div>
+      <div class="modal-actions spread"><button id="pgKeepPlayingBtn" type="button" class="btn secondary">Seguir jugando</button><div><button id="pgDiscardResultBtn" type="button" class="btn secondary">Terminar sin cambiar Tier List</button> <button id="pgApplyResultBtn" type="button" class="btn">Aplicar orden propuesto</button></div></div>
+    </form>
+  </dialog>
+
+
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="./languages.js?v=0.6.4-r1"></script>
+  <script src="./web-library.js?v=0.6.4-r1"></script>
+  <script src="./storage.js?v=0.6.4-r1"></script>
+  <script src="./layout.js?v=0.6.4-r1"></script>
+  <script src="./export.js?v=0.6.4-r1"></script>
+  <script src="./app.js?v=0.6.4-r1"></script>
+  <script src="./catalog.js?v=0.6.4-r1"></script>
+  <script src="./history.js?v=0.6.4-r1"></script>
+  <script src="./enhancements.js?v=0.6.4-r1"></script>
+
+  <script src="./drag-insertion.js?v=0.6.4-r1"></script>
+  <script src="./quick-start.js?v=0.6.4-r1"></script>
+  <script src="./changelog.js?v=0.6.4-r1"></script>
+  <script src="./tierlist.js?v=0.6.4-r1"></script>
+  <script src="./filters.js?v=0.6.4-r1"></script>
+  <script src="./preference-games.js?v=0.6.4-r1"></script>
+  <script src="./pair-comparison.js?v=0.6.4-r1"></script>
+  <script src="./comparison-ranking.js?v=0.6.4-r1"></script>
+  <script src="./comparison-engine.js?v=0.6.4-r1"></script>
+  <script src="./tower.js?v=0.6.4-r1"></script>
+  <script src="./game-lobby.js?v=0.6.4-r1"></script>
+  <script src="./ordering-games.js?v=0.6.4-r1"></script>
+  <script src="./mix-campaign.js?v=0.6.4-r1"></script>
+  <script src="./mix-rounds.js?v=0.6.4-r1"></script>
+  <script src="./mix-results.js?v=0.6.4-r1"></script>
+  <script src="./game-loader.js?v=0.6.4-r1"></script>
+</body>
+</html>
