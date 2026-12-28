@@ -1,5 +1,7 @@
 # Furry Husbando Tier Maker
 
+[Open Furry Tier Maker](https://yusufpaw.github.io/furry-husbando-tier-maker/)
+
 A little passion project for anyone who enjoys ranking them furry/avian/scalies/alien husbandos! :3
 
 ## How it started
