@@ -2,7 +2,7 @@
 const publicChanges=[
   [
     "0.6.4",
-    "",
+    "2026-12-28",
     [
       "Guardado automático en este navegador.",
       "Listas independientes con recuperación de la última lista eliminada.",
