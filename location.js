@@ -1,9 +1,9 @@
-// Furry Tier Maker v0.6.4-r1 — ajustes de Ubicación + director Mix.
+// Furry Tier Maker v0.6.5-r1 — ajustes de Ubicación + director Mix.
 // Capa incremental sobre v0.6.1 r1. Mantiene intacto el hotfix de arranque de r1.
 (() => {
   'use strict';
 
-  const VERSION='0.6.4-r1';
+  const VERSION='0.6.5-r1';
   const LABEL=editionLabel;
   const baseSelectCandidates=selectMixCandidates;
   const baseLaunchPlan=typeof ft055LaunchPlan==='function'?ft055LaunchPlan:null;
@@ -125,7 +125,7 @@
       grid.append(locationCard);
     }
     const intr=document.querySelector('#ft060IntruderCard');
-    if(intr){const p=intr.querySelector('p');if(p)p.textContent='Detecta quién no encaja en grupos cercanos. Puede jugarse por separado o recibir prioridad temprana en Mix para generar sospechosos, sin forzar la primera ronda.';const st=intr.querySelector('.ft049a-game-status');if(st)st.textContent='Individual + Mix temprano · v0.6.4-r1';const act=intr.querySelector('.ft049a-game-actions');if(act)act.innerHTML='<button class="btn" type="button" data-ft061r2-open="intruder">Abrir El Intruso</button><button class="btn secondary" type="button" data-ft061r2-info="intruder">Cómo funciona</button>';}
+    if(intr){const p=intr.querySelector('p');if(p)p.textContent='Detecta quién no encaja en grupos cercanos. Puede jugarse por separado o recibir prioridad temprana en Mix para generar sospechosos, sin forzar la primera ronda.';const st=intr.querySelector('.ft049a-game-status');if(st)st.textContent='Individual + Mix temprano · v0.6.5-r1';const act=intr.querySelector('.ft049a-game-actions');if(act)act.innerHTML='<button class="btn" type="button" data-ft061r2-open="intruder">Abrir El Intruso</button><button class="btn secondary" type="button" data-ft061r2-info="intruder">Cómo funciona</button>';}
     grid.querySelectorAll('.ft060-hub-section').forEach(x=>x.remove());
     const cards=[...grid.querySelectorAll('.ft049a-game-card')],by=t=>cards.find(c=>language.source(c.querySelector('h2'))===t),mix=document.querySelector('#ft055MixCard'),polish=by('Convergencia')||by('Pulido Final');
     if(mix){const p=mix.querySelector('p');if(p)p.textContent='Campaña acumulativa: El Intruso tiene prioridad temprana sin ser obligatorio; Ubicación aparece después cuando ya existen señales de anomalía.';}
@@ -133,8 +133,8 @@
     for(const [label,list] of groups){const valid=list.filter(Boolean);if(!valid.length)continue;const h=document.createElement('div');h.className='ft060-hub-section';h.textContent=label;grid.append(h);for(const c of valid)grid.append(c);}
     const hero=hub.querySelector('.ft049a-hub-hero p');if(hero)hero.textContent='Juegos base para construir orden y herramientas de diagnóstico para encontrar anomalías. Intruso detecta quién está raro; Ubicación averigua dónde encaja.';
     if(polish)polish.querySelector('h2').textContent='Convergencia';
-    const note=hub.querySelector('.ft049a-foundation-note');if(note)note.innerHTML='<strong>v0.6.4-r1:</strong> <strong>Ubicación</strong> usa referencias reales del ranking y sólo entra tarde en Mix cuando ya hay dudosos. Intruso y Ubicación también pueden jugarse de forma individual con vista previa editable. Ubicación individual abre por defecto el tier completo.';
-    const badge=hub.querySelector('.ft049a-version-badge');if(badge)badge.textContent='v0.6.4-r1 · Diagnóstico';
+    const note=hub.querySelector('.ft049a-foundation-note');if(note)note.innerHTML='<strong>v0.6.5-r1:</strong> <strong>Ubicación</strong> usa referencias reales del ranking y sólo entra tarde en Mix cuando ya hay dudosos. Intruso y Ubicación también pueden jugarse de forma individual con vista previa editable. Ubicación individual abre por defecto el tier completo.';
+    const badge=hub.querySelector('.ft049a-version-badge');if(badge)badge.textContent='v0.6.5-r1 · Diagnóstico';
   }
 
   // -----------------------------------------------------------------------
@@ -391,7 +391,7 @@
     if(publicPreview&&state.project.manualGames)({manualLocation,manualIntruder}=state.project.manualGames);
     injectStyle();ensureUi();patchNavigation();patchRuntime();migrateRuntime();installEvents();categorizeHub();ownBrand();resumeToast();
     setTimeout(()=>{fillManualTierSelects();categorizeHub();setBrand();},350);setTimeout(setBrand,1400);setTimeout(setBrand,3200);
-    console.info('[Furry Tier Maker v0.6.4-r1] ajustes de Ubicación y director Mix activos');
+    console.info('[Furry Tier Maker v0.6.5-r1] ajustes de Ubicación y director Mix activos');
   }
   setTimeout(()=>init(),360);
 })();

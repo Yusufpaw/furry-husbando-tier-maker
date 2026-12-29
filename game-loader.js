@@ -1,4 +1,4 @@
-// Furry Tier Maker v0.6.4-r1 — loader aislado y seguro para el arranque.
+// Furry Tier Maker v0.6.5-r1 — loader aislado y seguro para el arranque.
 // IMPORTANTE: no usa MutationObserver sobre la marca de versión. Los parches antiguos
 // también escriben esa marca durante su inicialización; dos observadores compitiendo
 // pueden entrar en un bucle de mutaciones y bloquear el hilo principal antes de que
@@ -40,12 +40,12 @@
     if(loaded||loading)return;
     loading=true;
     try{
-      await loadScript('./mix-director.js?v=0.6.4-r1','ft060Runtime');
-      await loadScript('./location.js?v=0.6.4-r1','ft061r3Runtime');
+      await loadScript('./mix-director.js?v=0.6.5-r1','ft060Runtime');
+      await loadScript('./location.js?v=0.6.5-r1','ft061r3Runtime');
       loaded=true;
       setBrand();
     }catch(err){
-      console.error('[Furry Tier Maker v0.6.4-r1] No se pudo cargar Preference Games',err);
+      console.error('[Furry Tier Maker v0.6.5-r1] No se pudo cargar Preference Games',err);
       const toast=document.querySelector('#toast');
       if(toast){toast.textContent='No se pudieron cargar los juegos. Vuelve a abrir esta página.';toast.hidden=false;}
     }finally{loading=false;}
@@ -70,5 +70,5 @@
     },1200);
   },{once:true});
 
-  console.info('[Furry Tier Maker v0.6.4-r1] Loader seguro activo; runtime v0.6.x diferido');
+  console.info('[Furry Tier Maker v0.6.5-r1] Loader seguro activo; runtime v0.6.x diferido');
 })();

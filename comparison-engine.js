@@ -368,7 +368,7 @@ function ft040OnKeydown(e){
 }
 
 // ---------------------------------------------------------------------------
-// Position badges and per-view toggle. Tier List uses current global position;
+// Position badges and per-view toggle. Tier List uses display sections;
 // Preference Game uses the provisional session proposal.
 // ---------------------------------------------------------------------------
 function ft040ShowPositions(){return state?.project?.settings?.showPositionNumbers!==false;}
@@ -384,13 +384,18 @@ function ft040GlobalRankMapForTierList(){
   for(const t of ft030MainTiers())for(const id of state.project.tierContents?.[t.id]||[]){if(!map.has(String(id)))map.set(String(id),rank);rank++;}
   return map;
 }
-function ft040DecorateTierRanks(){
-  if(!state?.project)return;const ranks=ft040GlobalRankMapForTierList();
-  for(const card of document.querySelectorAll('#tiers .character-card')){
-    const id=typeof ft035CardId==='function'?ft035CardId(card):ft031CardCharacterId(card);if(!id)continue;
-    let badge=card.querySelector(':scope > .ft040-rank-badge');if(!badge){badge=document.createElement('span');badge.className='ft040-rank-badge';card.append(badge);}
-    const rank=ranks.get(String(id)),rankText=rank?`#${rank}`:'#—';if(badge.textContent!==rankText)badge.textContent=rankText;badge.hidden=!rank;
+// The initial segment follows legacy main-tier eligibility. Explicit sections
+// can also number custom tiers. Never use these badges to order comparisons.
+function displayRankMap(p=state.project){
+  if(p===state.project&&!p.tiers.some(t=>t.restartRanking===true))return ft040GlobalRankMapForTierList();
+  const ranks=new Map();
+  let n=1,section=false;
+  for(const tier of [...p.tiers].sort((a,b)=>a.order-b.order)){
+    if(tier.restartRanking===true){n=1;section=true;}
+    if(!section&&!FT030_MAIN_TIER_IDS.includes(tier.id))continue;
+    for(const id of p.tierContents[tier.id]||[])ranks.set(String(id),n++);
   }
+  return ranks;
 }
 
 function ft040PreferenceGlobalRankMap(session){
@@ -531,9 +536,9 @@ ft030DecorateTopFooters=function(){
   });
 };
 
-ft040DecorateTierRanks=function(){
+function ft040DecorateTierRanks(){
   if(!state?.project)return;
-  const ranks=ft040GlobalRankMapForTierList();
+  const ranks=displayRankMap();
   for(const card of document.querySelectorAll('#tiers .character-card')){
     const id=typeof ft035CardId==='function'?ft035CardId(card):ft031CardCharacterId(card);if(!id)continue;
     let badge=card.querySelector(':scope > .ft040-rank-badge');

@@ -80,9 +80,12 @@ renderDetail = function(){
 
 function openTier(id) {
   const t=state.project.tiers.find(x=>x.id===id); if(!t)return;
-  $('#tierId').value=t.id; $('#tierName').value=t.name; $('#tierColor').value=t.color; $('#deleteTierBtn').hidden=false; els.tierDialog.showModal();
+  const row=els.tiers.querySelector('[data-tier-row="'+CSS.escape(id)+'"]');
+  row?.classList.add('tool-open');
+  els.tierDialog.addEventListener('close',()=>row?.classList.remove('tool-open'),{once:true});
+  $('#restartRanking').checked=t.restartRanking===true; $('#tierId').value=t.id; $('#tierName').value=t.name; $('#tierColor').value=t.color; $('#deleteTierBtn').hidden=false; els.tierDialog.showModal();
 }
-function newTier(){ $('#tierId').value=''; $('#tierName').value='Nuevo tier'; $('#tierColor').value='#8b5cf6'; $('#deleteTierBtn').hidden=true; els.tierDialog.showModal(); }
+function newTier(){ $('#restartRanking').checked=false; $('#tierId').value=''; $('#tierName').value='Nuevo tier'; $('#tierColor').value='#8b5cf6'; $('#deleteTierBtn').hidden=true; els.tierDialog.showModal(); }
 
 function moveTier(delta) {
   const id=$('#tierId').value; if(!id)return;
@@ -93,9 +96,22 @@ function moveTier(delta) {
   state.project.tiers=tiers; render(); queueSave();
 }
 function collapsedTierSet(){return new Set(state.project?.settings?.collapsedTiers||[]);}
+function setAllCollapsed(collapse){
+  const set=collapsedTierSet(),old=set.size;
+  for(const t of state.project.tiers)collapse?set.add(t.id):set.delete(t.id);
+  if(old!==set.size)applyCollapsed(set);
+}
+function collapsedMessage(n){
+  return n.toLocaleString()+(n===1?' personaje visible':' personajes visibles')+' · suelta aquí para añadir';
+}
 function toggleTierCollapsed(id){
+  const keyboard=document.activeElement?.matches('.tier-collapse');
   const set=collapsedTierSet();
   if(set.has(id))set.delete(id);else set.add(id);
+  applyCollapsed(set);
+  if(keyboard)els.tiers.querySelector('[data-tier-row="'+CSS.escape(id)+'"] .tier-collapse')?.focus({preventScroll:true});
+}
+function applyCollapsed(set){
   state.project.settings.collapsedTiers=[...set];
   renderTiers();queueSave();
 }
@@ -123,7 +139,7 @@ function renderTiers(){
     let zone;
     if(collapsed.has(t.id)){
       zone=document.createElement('div');zone.className='tier-collapsed-drop dropzone';zone.dataset.tier=t.id;
-      zone.innerHTML=`<span>${visibleIds.length.toLocaleString()} personaje${visibleIds.length===1?'':'s'} visible${visibleIds.length===1?'':'s'} · suelta aquí para añadir</span>`;
+      const hint=document.createElement('span');hint.textContent=collapsedMessage(visibleIds.length);zone.append(hint);
     }else{
       zone=document.createElement('div');zone.className='tier-cards dropzone';zone.dataset.tier=t.id;
       for(const id of visibleIds){const c=state.characterMap.get(id);if(c)zone.append(cardFor(c));}
@@ -204,7 +220,7 @@ function renderPlacementChange(before){
     const zone=row.lastElementChild;
     row.querySelector('.tier-label-count').textContent=ids.length.toLocaleString();
     if(zone.classList.contains('tier-collapsed-drop')){
-      zone.firstElementChild.textContent=ids.length.toLocaleString()+(ids.length===1?' personaje visible':' personajes visibles')+' · suelta aquí para añadir';
+      zone.firstElementChild.textContent=collapsedMessage(ids.length);
     }else{
       reconcileCards(zone,ids,id=>cardFor(state.characterMap.get(id)));
     }

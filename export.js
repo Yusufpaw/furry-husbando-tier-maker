@@ -56,16 +56,38 @@ function wrapCanvasText(ctx,text,maxWidth){
 function drawCover(ctx,img,x,y,w,h){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;const scale=Math.max(w/iw,h/ih);const sw=w/scale,sh=h/scale;const sx=(iw-sw)/2,sy=(ih-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);}
 function drawContain(ctx,img,x,y,w,h){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;const scale=Math.min(w/iw,h/ih);const dw=iw*scale,dh=ih*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
 function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.decoding='async';img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+function drawExportLabel(ctx,text,x,y,w,h){
+  const inset=Math.max(1,Math.round(w*.024)),width=w-inset*2;
+  let lines=wrapCanvasText(ctx,text,width);
+  if(lines.length>1&&parseFloat(ctx.font.match(/[0-9.]+px/)[0])*2.25>h){
+    ctx.font=ctx.font.replace(/[0-9.]+px/,(h/2.3)+'px');
+    lines=wrapCanvasText(ctx,text,width);
+  }
+  const count=Math.min(2,lines.length);
+  for(let i=0;i<count;i++){
+    const line=lines[i]+(i===1&&lines.length>2?'…':'');
+    ctx.fillText(line,x+w/2,y+(i+.5)*h/count,width);
+  }
+}
+function exportRank(ctx,rank,x,y,w){
+  if(!rank)return;
+  ctx.save();
+  const size=Math.max(6,Math.round(w*.10)),label='#'+rank;
+  ctx.font='bold '+size+'px Arial';ctx.textBaseline='top';ctx.textAlign='left';
+  ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(x+1,y+1,ctx.measureText(label).width+6,size+4);
+  ctx.fillStyle='#fff';ctx.fillText(label,x+4,y+3);ctx.restore();
+}
 function drawCardExport(ctx,c,img,x,y,w,h,opt){
   ctx.save(); ctx.fillStyle='#20232b';ctx.fillRect(x,y,w,h);
-  if(c.embeddedLabels){ drawContain(ctx,img,x,y,w,h); ctx.restore(); return; }
+  if(c.embeddedLabels){ drawContain(ctx,img,x,y,w,h); exportRank(ctx,opt.ranks?.get(c.id),x,y+Math.round(.19*h),w); ctx.restore(); return; }
   const topH=opt.franchises?Math.min(Math.floor(h*.25),Math.max(9,Math.round(h*.13))):0;
   const bottomH=opt.names?Math.min(Math.floor(h*.28),Math.max(10,Math.round(h*.16))):0;
   const imageY=y+topH, imageH=h-topH-bottomH;
   drawCover(ctx,img,x,imageY,w,imageH);
+  exportRank(ctx,opt.ranks?.get(c.id),x,imageY,w);
   ctx.fillStyle='#0c0d10';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
-  if(topH){ctx.fillStyle='#101114';ctx.fillRect(x,y,w,topH);ctx.fillStyle='#fff';ctx.font=`600 ${Math.max(5,Math.round(w*.075))}px Arial`;const text=c.franchise||c.category||'Unknown';const lines=wrapCanvasText(ctx,text,w-8).slice(0,2);lines.forEach((line,i)=>ctx.fillText(line,x+w/2,y+topH/2+(i-(lines.length-1)/2)*Math.max(5,w*.07)));}
-  if(bottomH){ctx.fillStyle='#101114';ctx.fillRect(x,y+h-bottomH,w,bottomH);ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(5,Math.round(w*.08))}px Arial`;const text=c.name||(c.groupIndex?`Unknown #${c.groupIndex}`:'Unknown');const lines=wrapCanvasText(ctx,text,w-8).slice(0,2);lines.forEach((line,i)=>ctx.fillText(line,x+w/2,y+h-bottomH/2+(i-(lines.length-1)/2)*Math.max(5,w*.075)));}
+  if(topH){ctx.fillStyle='#101114';ctx.fillRect(x,y,w,topH);ctx.fillStyle='#fff';ctx.font=`600 ${Math.max(5,Math.round(w*.075))}px Arial`;const text=c.franchise||c.category||'Unknown';drawExportLabel(ctx,text,x,y,w,topH);}
+  if(bottomH){ctx.fillStyle='#101114';ctx.fillRect(x,y+h-bottomH,w,bottomH);ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(5,Math.round(w*.08))}px Arial`;const text=c.name||(c.groupIndex?`Unknown #${c.groupIndex}`:'Unknown');drawExportLabel(ctx,text,x,y+h-bottomH,w,bottomH);}
   ctx.restore();
 }
 // Draw a row of cards at a time; the PNG path never allocates a mega-canvas.
@@ -218,6 +240,7 @@ function ftPreviewExport(){
 function ftAddExportLink(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);ftExportUrls.push(a.href);a.download=name;a.textContent=`Descargar ${name} (${(blob.size/1048576).toFixed(1)} MB)`;a.style.display='block';$('#exportDownloads').append(a);return a;}
 async function runExportImage(){
   if(ftExportBusy)return;const {format,opt,layout,split,quality}=ftExportInputs();
+  if(ft040ShowPositions())opt.ranks=displayRankMap();
   const status=$('#exportStatus');status.hidden=false;
   if(!layout.width||!layout.height){status.textContent='No hay contenido para exportar.';return;}
   if(layout.cardW<32){status.textContent='Aumenta el ancho o reduce las columnas (mínimo 32 px por tarjeta).';return;}

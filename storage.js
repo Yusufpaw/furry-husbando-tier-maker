@@ -96,7 +96,7 @@ function validateRanking(project){
   const tiers=new Set(),orders=new Set(),members=new Set();
   for(const t of project.tiers){
     if(!jsonRecord(t)||!validKey(t.id)||!nonemptyString(t.name)||!/^#[a-f\d]{6}$/i.test(t.color)||
-       !Number.isSafeInteger(t.order)||t.order<0||tiers.has(t.id)||orders.has(t.order))throw Error('Categorías inválidas o duplicadas');
+       ('restartRanking' in t && typeof t.restartRanking!=='boolean')||!Number.isSafeInteger(t.order)||t.order<0||tiers.has(t.id)||orders.has(t.order))throw Error('Categorías inválidas o duplicadas');
     tiers.add(t.id);
     orders.add(t.order);
   }
@@ -194,8 +194,10 @@ function bindProjectFiles(){
         return await projectStore.importLists(await file.text());
       }
       const candidate=parseProjectBackup(await file.text());
-      if(!language.confirm('¿Sustituir la lista activa?'))return;
-      if(language.confirm('¿Descargar JSON antes de continuar?'))downloadProject();
+      if(!canReplaceEmptyList(state.project,{replacingProject:true})){
+        if(!language.confirm('¿Sustituir la lista activa?'))return;
+        if(language.confirm('¿Descargar JSON antes de continuar?'))downloadProject();
+      }
       if(!await saveProject())return;
       await api('/api/backup',{method:'POST',body:'{}'});
       state.project=candidate;
@@ -219,7 +221,7 @@ function bindProjectFiles(){
 }
 
 function rankingState(project){
-  const tiers=[...project.tiers].sort((a,b)=>a.order-b.order).map(({id,name,color,order})=>({id,name,color,order}));
+  const tiers=[...project.tiers].sort((a,b)=>a.order-b.order).map(({id,name,color,order,restartRanking})=>({id,name,color,order,...(restartRanking===true?{restartRanking:true}:{})}));
   const limits=project.tierTopLimits||project.settings?.tierTopLimits||{};
   return {
     tiers,
@@ -227,10 +229,29 @@ function rankingState(project){
     tierTopLimits:Object.fromEntries(tiers.filter(t=>Object.hasOwn(limits,t.id)).map(t=>[t.id,limits[t.id]]))
   };
 }
+function hasActiveListSession(p){
+  const games=p.preferenceGame;
+  return Boolean(p.mixRuntime||p.manualGames?.manualLocation||p.manualGames?.manualIntruder||
+    games?.session||Object.values(games||{}).some(game=>game?.session));
+}
+
+function canReplaceEmptyList(p,{replacingProject=false}={}){
+  if(Object.values(p.tierContents).some(ids=>ids.length)||Object.keys(p.unavailable||{}).length||
+     hasActiveListSession(p))return false;
+  const empty=value=>!value||(typeof value==='object'&&Object.values(value).every(empty));
+  const recoverable=[p.archive,p.variants,p.duplicateReview,p.pausedGames];
+  if(!recoverable.every(empty))return false;
+  const games=p.preferenceGame||{};
+  if(Object.values(games).some(game=>game?.lastRun))return false;
+  if(!replacingProject)return true;
+  return [games.ratings,games.pairCounts,games.completedSessions].every(empty)&&
+    Object.values(games).every(game=>empty(game?.ratings)&&empty(game?.undoHistory));
+}
 async function loadAuthorRanking(newName=''){
   const button=$('#authorRanking');
   if(!state.project||button.disabled)return;
   button.disabled=true;
+  const original=state.project;
   try{
     const response=await fetch('./data/author-ranking.json',{cache:'no-cache'});
     if(!response.ok)throw Error('Ranking del autor no disponible');
@@ -244,12 +265,14 @@ async function loadAuthorRanking(newName=''){
         if(!character||character.missing)list.splice(i,1);
       }
     }
-    if(projectStore.primary()){
+    if(state.project!==original)return;
+    const direct=!newName&&canReplaceEmptyList(original);
+    if(projectStore.primary()&&!direct){
       const n=newName?1:await choose('Ranking del autor',['Lista actual','Guardar como lista nueva']);
       if(n<0)return;
       if(n===1){
         const {tierTopLimits,...data}=ranking;
-        await projectStore.append([{name:newName||language.translate('Ranking del autor'),project:{...data,settings:{panelPosition:'bottom',tierTopLimits}}}]);
+        await projectStore.append([{name:newName||language.translate('Ranking del autor'),project:{...data,settings:{panelPosition:initialPanelPosition(),tierTopLimits}}}]);
         return;
       }
     }
@@ -257,15 +280,15 @@ async function loadAuthorRanking(newName=''){
       toast('¡El ranking del autor ya está cargado!');
       return;
     }
-    if(!await projectStore.backupChoice('¿Sustituir tu clasificación por el ranking del autor? Puedes deshacer este cambio.'))return;
+    if(!direct&&!await projectStore.backupChoice('¿Sustituir tu clasificación por el ranking del autor? Puedes deshacer este cambio.'))return;
     const games=state.project.preferenceGame;
-    const active=state.project.mixRuntime||state.project.manualGames?.manualLocation||state.project.manualGames?.manualIntruder||
-      games?.session||Object.values(games||{}).some(g=>g?.session);
+    const active=hasActiveListSession(state.project);
     if(active){
       if(!projectStore.primary())return language.alert('Las partidas activas pueden depender del orden anterior. Conserva la partida y abre el ranking en una lista nueva, o finalízala primero.');
       if(!language.confirm('Las sesiones activas quedarán en la copia anterior. Usa Recuperar copia anterior para reanudarlas en otra lista. ¿Continuar?'))return;
     }
     await projectStore.checkpoint();
+    if(state.project!==original||(direct&&!canReplaceEmptyList(original)))return;
     const p=state.project, placed=new Set(Object.values(ranking.tierContents).flat());
     recordHistory('Ranking del autor');
     if(active){

@@ -10,7 +10,6 @@ const FT044_UNDO_LIMIT=8;
 
 let ft044TowerOpen=false;
 let ft044SearchQuery='';
-let ft044BaseSwitchMode=typeof ft030SwitchMode==='function'?ft030SwitchMode:null;
 
 function ft044Clone(v){try{return structuredClone(v);}catch(_){return JSON.parse(JSON.stringify(v));}}
 function ft044Clamp(v,min,max){return Math.max(min,Math.min(max,v));}
@@ -312,18 +311,12 @@ function ft044Bind(){
   window.addEventListener('keydown',ft044Keyboard,true);
 }
 
-function ft044InstallModePatch(){
-  if(!ft044BaseSwitchMode||ft030SwitchMode?.ft044Wrapped)return;
-  const wrapped=function(mode){ft044BaseSwitchMode(mode);if(mode==='preference'&&ft044TowerOpen){document.querySelector('#pgSetupPanel').hidden=true;document.querySelector('#pgGamePanel').hidden=true;document.querySelector('#ft044TowerPanel').hidden=false;ft044RenderTower();}else if(mode!=='preference'){const p=document.querySelector('#ft044TowerPanel');if(p)p.hidden=true;}};
-  wrapped.ft044Wrapped=true;ft030SwitchMode=wrapped;
-}
-
 function ft044NormalizeVersion(){if(!state?.project)return;state.project.settings ||= {};ft044TowerRoot();try{ft030SaveQueued?.();}catch(_){} }
 function ft044Init(attempt=0){
   if(typeof state==='undefined'||!state?.project||typeof ft030MainTiers!=='function'||typeof ft030PersistNow!=='function'){
     if(attempt<200)setTimeout(()=>ft044Init(attempt+1),100);return;
   }
-  ft044InjectUi();ft044Bind();ft044InstallModePatch();ft044NormalizeVersion();
+  ft044InjectUi();ft044Bind();ft044NormalizeVersion();
   console.info('[Furry Tier Maker v0.4.4] Torre / Ubicar personaje active:',FT044_ENGINE);
 }
 

@@ -124,7 +124,7 @@ const language=(()=>{
   "Buscar personaje o franquicia…": "Search characters or franchises…",
   "Buscar personaje o franquicia en la Tier List": "Search the tier list by character or franchise",
   "Limpiar búsqueda": "Clear search",
-  "Mostrar u ocultar el número de posición global en las tarjetas": "Show or hide global rank on cards",
+  "Mostrar u ocultar la numeración por secciones en las tarjetas": "Show or hide section ranks on cards",
   "Ver # posiciones": "Show ranks",
   "+ Añadir tier": "+ Add tier",
   "Ajustar personajes a TOPs": "Adjust tiers to TOP ranges",
@@ -160,7 +160,11 @@ const language=(()=>{
   "Todas las franquicias": "All franchises",
   "Identificación: todas": "Identification: all",
   "Identificados": "Identified",
+  "Nombre: todos": "Name: all",
+  "Con nombre descriptivo": "With a descriptive name",
+  "Sin nombre descriptivo": "Without a descriptive name",
   "Por revisar": "Needs review",
+  "Sin identificar": "Unidentified",
   "Limpiar selección temporal": "Clear temporary selection",
   "Barajar": "Shuffle",
   "Cargar más": "Load more",
@@ -174,7 +178,11 @@ const language=(()=>{
   "Ordenar alfabéticamente": "Sort alphabetically",
   "Ajustar cuadrícula al ancho de la ventana": "Fit grid to window width",
   "Fuente": "Source",
+  "Reiniciar numeración desde 1 a partir de este tier": "Restart ranking from #1 at this tier",
   "Categoría": "Category",
+  "Grupo de especie": "Species group",
+  "Estudio / compañía": "Studio / company",
+  "Sin datos": "Unknown",
   "Franquicia": "Franchise",
   "Identificación": "Identification",
   "Compañía": "Company",
@@ -451,10 +459,10 @@ const language=(()=>{
   "Abrir Ubicación": "Open Placement",
   "Cómo funciona": "How it works",
   "Detecta quién no encaja en grupos cercanos. Puede jugarse por separado o recibir prioridad temprana en Mix para generar sospechosos, sin forzar la primera ronda.": "Spot mismatches among neighbors. Play separately or early in Mix to flag candidates, without forcing the first round.",
-  "Individual + Mix temprano · v0.6.4-r1": "Standalone + early Mix · v0.6.4-r1",
+  "Individual + Mix temprano · v0.6.5-r1": "Standalone + early Mix · v0.6.5-r1",
   "Abrir El Intruso": "Open Odd One Out",
   "Convergencia": "Convergence",
-  "v0.6.4-r1 · Diagnóstico": "v0.6.4-r1 · Diagnosis",
+  "v0.6.5-r1 · Diagnóstico": "v0.6.5-r1 · Diagnosis",
   "· elige una zona": "· choose a range",
   "· grupo ~ de ~": "· group ~ of ~",
   "Diagnóstico terminado": "Diagnostic complete",
@@ -792,7 +800,10 @@ const language=(()=>{
   "Plantilla del autor": "Author’s template",
   "¿Aplicar nombres, colores y TOPs por orden? Se descargará una copia previa. Tus posiciones y tiers adicionales se conservarán.": "Apply names, colors and TOP ranges in order? A backup will download first. Positions and extra tiers will stay.",
   "~ tier": "~ tier",
-  "~ personaje~ visible~ · suelta aquí para añadir": "~ visible character~~ · drop here to add",
+  "~ personaje visible · suelta aquí para añadir": "~ visible character · drop here to add",
+  "~ personajes visibles · suelta aquí para añadir": "~ visible characters · drop here to add",
+  "Expandir todos": "Expand all",
+  "Colapsar todos": "Collapse all",
   "~ seleccionado~": "~ selected~",
   "0 seleccionados": "0 selected",
   "Ctrl añade/quita · Shift selecciona un rango.": "Ctrl toggles · Shift selects a range.",
@@ -1156,12 +1167,13 @@ const language=(()=>{
     if(result&&locale==='en')result=result.replace(/\b1 characters\b/g,'1 character').replace(/(\d+) image\(s\)/g,(_,n)=>n+(n==='1'?' image':' images'));
     return result?raw.replace(raw.trim(),()=>result):raw;
   }
+  const category=s=>locale==='es'?({'Movies':'Películas','Videogames':'Videojuegos','Series & Cartoons':'Series y dibujos animados','Others':'Otros','TierMaker source':'Colección TierMaker'}[s]||s):s;
   const taxonomy=s=>locale==='es'?(species[s]||s):s;
   let protectedNames=new Set();
   function protect(characters){
     protectedNames=new Set(characters.flatMap(c=>[c.name,c.rawLabel,c.franchise,...(c.franchises||[]),...(c.companies||[])]).filter(Boolean));
   }
-  const ignore='script,style,textarea,#languagePicker,.character-card,.quick-card,.tier-label-name,#detailName,#detailFranchise,[translate=no]';
+  const ignore='script,style,textarea,#languagePicker,.character-card,.quick-card,.tier-label-name,#detailName,#detailFranchise,#detailLightboxName,#detailLightboxFranchise,[translate=no]';
   function localize(node,attr=''){
     const el=attr?node:node.parentElement;
     if(!el||(el.closest(ignore)&&!(el.id==='detailName'&&['Selecciona un personaje','Select a character'].includes(el.textContent))&&!(attr==='title'&&el.matches('button,.review-dot'))))return;
@@ -1243,6 +1255,6 @@ const language=(()=>{
     observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributeFilter:attrs});
   }
   document.addEventListener('DOMContentLoaded',bind,{once:true});
-  return {protect,change,translate,taxonomy,source:el=>originals.get(el?.firstChild)?.['']?.raw?.trim()||el?.textContent.trim(),
+  return {protect,change,translate,taxonomy,category,source:el=>originals.get(el?.firstChild)?.['']?.raw?.trim()||el?.textContent.trim(),
     confirm:s=>window.confirm(translate(s)),alert:s=>window.alert(translate(s)),prompt:(s,...args)=>window.prompt(translate(s),...args)};
 })();

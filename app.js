@@ -44,8 +44,10 @@ function normalizeProject(p=state.project) {
   p.tiers ||= [];
   p.tierContents ||= {};
   for (const t of p.tiers) p.tierContents[t.id] ||= [];
+  p.settings ||= {};
+  if(!['right','bottom'].includes(p.settings.panelPosition))p.settings.panelPosition=initialPanelPosition();
   p.settings = Object.assign({
-    panelPosition:'right', panelCollapsed:false, cardSize:96, labelMode:'auto', panelWidth:360, detailPreviewEnabled:true, bottomPanelHeight:310, bottomDetailWidth:320, bottomPanelCompact:false
+    panelCollapsed:false, cardSize:96, labelMode:'auto', panelWidth:360, detailPreviewEnabled:true, bottomPanelHeight:310, bottomDetailWidth:320, bottomPanelCompact:false
   }, p.settings || {});
   p.settings.detailPreviewHeight = clamp(Number(p.settings.detailPreviewHeight)||430,240,900);
   p.settings.panelWidth = clamp(Number(p.settings.panelWidth)||360,280,900);
@@ -77,6 +79,25 @@ function selectCharacter(id, rerenderCards=false) {
   }
 }
 
+function characterFacts(c){
+  const row=(label,values,show=x=>x)=>{
+    const items=[...new Set(values.flat().filter(x=>typeof x==='string'&&x.trim()).map(show))];
+    return language.translate(label)+': '+(items.join(' · ')||'—');
+  };
+  return [
+    row('Franquicia',[c.franchise,c.franchises]),
+    row('Estudio / compañía',[c.studios,c.companies]),
+    row('Especie',[c.species],language.taxonomy),
+    row('Grupo de especie',[c.speciesGroup],language.taxonomy),
+    row('Categoría',[c.category],language.category)
+  ].join('\n');
+}
+document.addEventListener('tiermaker:language',()=>{
+  if(!state.project)return;
+  renderDetail();
+  const c=state.characterMap.get(state.selectedCharacterId);
+  if(c&&$('#detailLightbox').open)showViewerFacts(c);
+});
 function renderDetail() {
   const c = state.characterMap.get(state.selectedCharacterId);
   if (!c) {
@@ -89,7 +110,7 @@ function renderDetail() {
   els.detailImage.src = mediaUrl(c);
   els.detailImage.alt = c.name || c.rawLabel || 'Personaje';
   els.detailName.textContent = c.name || (c.groupIndex ? `Unknown #${c.groupIndex}` : c.rawLabel || 'Unknown');
-  els.detailFranchise.textContent = c.franchise || c.rawGroup || c.category || 'Franquicia desconocida';
+  els.detailFranchise.textContent = characterFacts(c);
   if(els.detailEditBtn)els.detailEditBtn.disabled = false;
 }
 
@@ -189,6 +210,8 @@ function bind() {
   setupDropzone(els.uncatGrid,'__uncategorized'); bindPanelResizer();
   [els.search,els.source,els.category,els.franchise,els.identity].forEach(el=>el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{state.visibleLimit=240;renderUncat()}));
   els.loadMore.onclick=()=>{state.visibleLimit+=240;renderUncat()};
+  $('#expandTiers').onclick=()=>setAllCollapsed(false);
+  $('#collapseTiers').onclick=()=>setAllCollapsed(true);
   $('#addTierBtn').onclick=()=>newTier();
   bindPanelControls();
 
@@ -202,13 +225,13 @@ function bind() {
   $('#exportImageForm').addEventListener('change',ftPreviewExport);$('#exportCustomWidth').addEventListener('input',ftPreviewExport);$('#exportColumns').addEventListener('input',ftPreviewExport);$('#exportColumns').addEventListener('change',()=>{$('#exportColumns').value=Math.round(clamp(Number($('#exportColumns').value)||16,10,40));ftPreviewExport();});
   $('#exportUsePng').onclick=()=>{$('#exportFormat').value='png';$('#exportFormat').onchange();ftPreviewExport();};
   els.exportDialog.addEventListener('cancel',e=>{if(ftExportBusy)e.preventDefault();});els.exportDialog.addEventListener('close',ftClearExportLinks);
-  $('#saveTierBtn').onclick=e=>{e.preventDefault();const id=$('#tierId').value.trim();const name=$('#tierName').value.trim();const color=$('#tierColor').value;if(!name)return; if(id){const t=state.project.tiers.find(x=>x.id===id);t.name=name;t.color=color}else{let base=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tier';let nid=base,n=2;while(state.project.tiers.some(t=>t.id===nid))nid=`${base}-${n++}`;state.project.tiers.push({id:nid,name,color,order:state.project.tiers.length});state.project.tierContents[nid]=[]}els.tierDialog.close();render();queueSave()};
+  $('#saveTierBtn').onclick=e=>{e.preventDefault();const id=$('#tierId').value.trim();const name=$('#tierName').value.trim();const color=$('#tierColor').value;if(!name)return; if(id){const t=state.project.tiers.find(x=>x.id===id);t.name=name;t.color=color;if($('#restartRanking').checked)t.restartRanking=true;else delete t.restartRanking}else{let base=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tier';let nid=base,n=2;while(state.project.tiers.some(t=>t.id===nid))nid=`${base}-${n++}`;state.project.tiers.push({id:nid,name,color,order:state.project.tiers.length,...($('#restartRanking').checked?{restartRanking:true}:{})});state.project.tierContents[nid]=[]}els.tierDialog.close();render();queueSave()};
   $('#moveTierUpBtn').onclick=()=>moveTier(-1); $('#moveTierDownBtn').onclick=()=>moveTier(1);
   $('#deleteTierBtn').onclick=()=>{const id=$('#tierId').value;const t=state.project.tiers.find(x=>x.id===id);if(!t)return;if(!language.confirm(`Eliminar "${t.name}"? Sus personajes volverán a Sin clasificar.`))return;delete state.project.tierContents[id];state.project.tiers=state.project.tiers.filter(x=>x.id!==id).map((x,i)=>({...x,order:i}));els.tierDialog.close();render();queueSave()};
 
   window.addEventListener('beforeunload',protectPendingSave);
 }
 
-async function init(){try{await loadCharacters();const p=await projectStore.load();state.project=p;normalizeProject();state.project.appVersion=APP_VERSION;setupTierInteractions();render();ft031QueueSearchApply();ft045UpdateButtons();ft045QueueFilter();resetHistory();if(publicPreview)projectStore.start();setSave(publicPreview&&!projectStore.primary()?'Modo temporal':'Todos los cambios guardados.','ok')}catch(e){console.error(e);setSave('Error','error');toast('No se pudo iniciar: '+e.message)}}
+async function init(){try{await loadCharacters();const p=await projectStore.load();const initialDock=!['right','bottom'].includes(p.settings?.panelPosition);state.project=p;normalizeProject();state.project.appVersion=APP_VERSION;setupTierInteractions();render();ft031QueueSearchApply();ft045UpdateButtons();ft045QueueFilter();resetHistory();if(publicPreview)projectStore.start();setSave(publicPreview&&!projectStore.primary()?'Modo temporal':'Todos los cambios guardados.','ok');if(initialDock)queueSave()}catch(e){console.error(e);setSave('Error','error');toast('No se pudo iniciar: '+e.message)}}
 bind();
 document.addEventListener('DOMContentLoaded',init,{once:true});

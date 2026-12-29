@@ -5,7 +5,7 @@
 const FT049A_VERSION='0.5.1';
 const FT049A_ENGINE='preference-games-foundation-v1';
 let ft049aSharedSession=null;
-let ft049aBaseSwitchMode=null;
+
 
 function ft049aClone(value){
   try{return structuredClone(value);}catch(_){return JSON.parse(JSON.stringify(value));}
@@ -165,15 +165,6 @@ function ft049aShowTower(){
 }
 
 function ft049aInstallNavigation(){
-  if(typeof ft030SwitchMode==='function'&&!ft030SwitchMode.ft049aWrapped){
-    ft049aBaseSwitchMode=ft030SwitchMode;
-    const wrapped=function(mode){
-      const r=ft049aBaseSwitchMode.apply(this,arguments);
-      if(mode==='preference')ft049aShowHub();else{const hub=document.querySelector('#ft049aPreferenceHub');if(hub)hub.hidden=true;}
-      return r;
-    };
-    wrapped.ft049aWrapped=true;ft030SwitchMode=wrapped;
-  }
   const workspace=document.querySelector('#preferenceWorkspace');
   if(workspace&&!workspace.dataset.ft049aBound){
     workspace.dataset.ft049aBound='1';

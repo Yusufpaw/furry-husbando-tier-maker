@@ -282,3 +282,60 @@ function bindAppearance(){
   $('#resetAppearance').onclick=()=>apply({});
 }
 document.addEventListener('DOMContentLoaded',bindAppearance,{once:true});
+
+
+function initialPanelPosition(){
+  const scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale-ui'))||1;
+  return document.documentElement.clientWidth/scale>=1200?'right':'bottom';
+}
+
+// Native modal top layer supplies inert background, focus containment and Escape.
+(()=>{
+  const origins=new WeakMap();
+  const blocked=d=>document.body.inert||d.ariaBusy==='true'||(d.id==='exportImageDialog'&&ftExportBusy)
+    ||state.saving||(!d.classList.contains('list-choice')&&document.querySelector('#importInput:disabled'));
+  document.addEventListener('beforetoggle',e=>{
+    const d=e.target;
+    if(!(d instanceof HTMLDialogElement)||e.newState!=='open')return;
+    origins.set(d,document.activeElement);
+    d.setAttribute('closedby','closerequest');
+    d.returnValue='';
+    const title=d.querySelector('h1,h2,h3');
+    if(title&&!d.hasAttribute('aria-labelledby')&&!d.hasAttribute('aria-label')){
+      if(!title.id)title.id='heading-'+crypto.randomUUID();
+      d.setAttribute('aria-labelledby',title.id);
+    }
+  },true);
+  document.addEventListener('cancel',e=>{
+    if(e.target instanceof HTMLDialogElement&&blocked(e.target))e.preventDefault();
+  },true);
+  document.addEventListener('close',e=>{
+    const origin=origins.get(e.target);
+    if(!origin)return;
+    origins.delete(e.target);
+    if(document.activeElement===document.body)
+      (origin.isConnected&&origin!==document.body?origin:document.querySelector('dialog:modal button, #tierListTab'))?.focus({preventScroll:true});
+  },true);
+  window.addEventListener('keydown',e=>{
+    if(!e.target.closest?.('dialog:modal'))return;
+    if(e.key==='Escape'&&blocked(e.target.closest('dialog')))e.preventDefault();
+    if(e.key==='Escape'||(!e.target.matches('input,select,textarea,[contenteditable]')&&/^(?:[aAdDzZyY]|ArrowLeft|ArrowRight|Backspace|Enter| )$/.test(e.key)))e.stopImmediatePropagation();
+  },true);
+  {
+    let down;
+    const outside=e=>{
+      const d=e.target;
+      if(!d.matches?.('dialog:modal'))return null;
+      const r=d.getBoundingClientRect();
+      return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom?d:null;
+    };
+    window.addEventListener('pointerdown',e=>down=outside(e),true);
+    window.addEventListener('click',e=>{
+      const d=down;down=null;
+      if(!d||outside(e)!==d||!e.detail)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!blocked(d)&&d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();
+    },true);
+  }
+})();
+

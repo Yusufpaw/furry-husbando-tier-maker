@@ -40,14 +40,19 @@ function syncFloatingDetail(){
   $('#floatingDetailName').textContent=info.name;
   $('#floatingDetailFranchise').textContent=info.franchise;
 }
+function showViewerFacts(c){
+  const hide=state.project.settings.discoveryMode&&!state.discoveryRevealed;
+  $('#detailLightboxName').textContent=hide?'???':displayName(c);
+  $('#detailLightboxFranchise').textContent=hide?'':characterFacts(c);
+  $('#detailLightboxImage').alt=hide?'???':displayName(c);
+}
 function openDetailLarge(){
   const c=state.characterMap.get(state.selectedCharacterId);
   if(!c)return;
   const img=$('#detailLightboxImage');
   img.src=mediaUrl(c);
   img.alt=c.name||c.rawLabel||'Personaje';
-  $('#detailLightboxName').textContent=displayName(c);
-  $('#detailLightboxFranchise').textContent=c.franchise||c.rawGroup||c.category||'Franquicia desconocida';
+  showViewerFacts(c);
   const dlg=$('#detailLightbox');
   dlg.showModal();
   requestAnimationFrame(()=>img.focus?.());
@@ -218,7 +223,9 @@ function parsePrimaryInput(v){ const m=String(v||'').match(/::([a-f0-9]{16})\s*$
 
 function showStatsDialog(){
   const a=archiveState(), p=progressNumbers();
-  const active=activeCharacters(), identified=active.filter(c=>c.identified).length, review=active.filter(c=>c.needsReview).length;
+  const active=activeCharacters();
+  const identified=active.filter(c=>publicPreview?hasDescriptiveName(c):c.identified).length;
+  const review=publicPreview?active.length-identified:active.filter(c=>c.needsReview).length;
   const pct=p.total?Math.round(p.classified/p.total*100):0;
   const tierRows=[...state.project.tiers].sort((x,y)=>x.order-y.order).map(t=>{
     const n=(state.project.tierContents[t.id]||[]).filter(id=>!isArchived(id)&&state.characterMap.has(id)).length;
@@ -231,8 +238,8 @@ function showStatsDialog(){
       <div><strong>${p.classified.toLocaleString()}</strong><span>Clasificados</span></div>
       <div><strong>${p.uncategorized.toLocaleString()}</strong><span>Sin clasificar</span></div>
       <div><strong>${a.ids.length.toLocaleString()}</strong><span>Repetidos archivados</span></div>
-      <div><strong>${identified.toLocaleString()}</strong><span>Identificados</span></div>
-      <div><strong>${review.toLocaleString()}</strong><span>Por revisar</span></div>
+      <div><strong>${identified.toLocaleString()}</strong><span>${publicPreview?'Con nombre descriptivo':'Identificados'}</span></div>
+      <div><strong>${review.toLocaleString()}</strong><span>${publicPreview?'Sin nombre descriptivo':'Por revisar'}</span></div>
     </div>
     <div class="stats-progress"><div style="width:${pct}%"></div></div><div class="muted">Progreso general: ${pct}%</div>
     <h3>Por tier</h3><div class="stats-tier-list">${tierRows}</div>

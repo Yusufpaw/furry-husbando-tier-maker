@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Furry Tier Maker</title>
-  <link rel="stylesheet" href="./styles.css?v=0.6.4-r1" />
+  <link rel="stylesheet" href="./styles.css?v=0.6.5-r1" />
 </head>
 <body>
   <div id="app">
@@ -13,7 +13,7 @@
         <div class="brand-mark">FT</div>
         <div>
           <div class="brand-title">Furry Tier Maker</div>
-          <div class="brand-version" data-version="0.6.4-r1">v0.6.4-r1 · vista previa</div>
+          <div class="brand-version" data-version="0.6.5-r1">v0.6.5-r1 · vista previa</div>
         </div>
       </div>
       <nav class="tabs">
@@ -94,7 +94,9 @@
             <div id="progressSummary" class="muted">—</div>
           </div>
           <div class="toolbar-actions">
-            <label class="ft040-position-toggle" title="Mostrar u ocultar el número de posición global en las tarjetas"><input id="tierShowPositionsToggle" type="checkbox" checked /> <span>Ver # posiciones</span></label>
+            <label class="ft040-position-toggle" title="Mostrar u ocultar la numeración por secciones en las tarjetas"><input id="tierShowPositionsToggle" type="checkbox" checked /> <span>Ver # posiciones</span></label>
+            <button id="expandTiers" class="btn secondary">Expandir todos</button>
+            <button id="collapseTiers" class="btn secondary">Colapsar todos</button>
             <button id="addTierBtn" class="btn secondary">+ Añadir tier</button>
             <button id="adjustTopsBtn" class="btn secondary" type="button">Ajustar personajes a TOPs</button>
             <button id="panelPositionBtn" class="btn secondary">Panel: derecha</button>
@@ -141,9 +143,9 @@
           <select id="categoryFilter"><option value="">Todas las categorías</option></select>
           <select id="franchiseFilter"><option value="">Todas las franquicias</option></select>
           <select id="identityFilter">
-            <option value="">Identificación: todas</option>
-            <option value="identified">Identificados</option>
-            <option value="review">Por revisar</option>
+            <option value="">Nombre: todos</option>
+            <option value="identified">Con nombre descriptivo</option>
+            <option value="review">Sin nombre descriptivo</option>
           </select>
           <div class="pending-order"><button id="pendingShuffle" class="mini-btn">Barajar</button><button id="pendingAlpha" class="mini-btn">A → Z</button></div>
         </div>
@@ -182,7 +184,7 @@
       <div id="quickFilters">
         <input id="qSearch" type="search" class="search" placeholder="Buscar personaje o franquicia…">
         <select id="qSource" aria-label="Fuente"></select><select id="qCategory" aria-label="Categoría"></select>
-        <select id="qFranchise" aria-label="Franquicia"></select><select id="qIdentity" aria-label="Identificación"></select>
+        <select id="qFranchise" aria-label="Franquicia"></select><select id="qIdentity" aria-label="Nombre"></select>
         <select id="qCompany" aria-label="Compañía"></select><select id="qSpecies" aria-label="Especie"></select>
         <button class="mini-btn" id="qReset">Limpiar filtros</button>
       </div>
@@ -360,6 +362,7 @@
       <h2>Editar tier</h2>
       <input type="hidden" id="tierId" />
       <label>Nombre<input id="tierName" required /></label>
+      <label class="check"><input type="checkbox" id="restartRanking" /> <span>Reiniciar numeración desde 1 a partir de este tier</span></label>
       <label>Color<input id="tierColor" type="color" /></label>
       <div class="modal-actions spread">
         <div><button type="button" id="moveTierUpBtn" class="btn secondary">↑ Subir</button> <button type="button" id="moveTierDownBtn" class="btn secondary">↓ Bajar</button> <button type="button" id="deleteTierBtn" class="btn danger">Eliminar</button></div>
@@ -494,31 +497,31 @@
 
 
   <div id="toast" class="toast" hidden></div>
-  <script src="./languages.js?v=0.6.4-r1"></script>
-  <script src="./web-library.js?v=0.6.4-r1"></script>
-  <script src="./storage.js?v=0.6.4-r1"></script>
-  <script src="./layout.js?v=0.6.4-r1"></script>
-  <script src="./export.js?v=0.6.4-r1"></script>
-  <script src="./app.js?v=0.6.4-r1"></script>
-  <script src="./catalog.js?v=0.6.4-r1"></script>
-  <script src="./history.js?v=0.6.4-r1"></script>
-  <script src="./enhancements.js?v=0.6.4-r1"></script>
+  <script src="./languages.js?v=0.6.5-r1"></script>
+  <script src="./web-library.js?v=0.6.5-r1"></script>
+  <script src="./storage.js?v=0.6.5-r1"></script>
+  <script src="./layout.js?v=0.6.5-r1"></script>
+  <script src="./export.js?v=0.6.5-r1"></script>
+  <script src="./app.js?v=0.6.5-r1"></script>
+  <script src="./catalog.js?v=0.6.5-r1"></script>
+  <script src="./history.js?v=0.6.5-r1"></script>
+  <script src="./enhancements.js?v=0.6.5-r1"></script>
 
-  <script src="./drag-insertion.js?v=0.6.4-r1"></script>
-  <script src="./quick-start.js?v=0.6.4-r1"></script>
-  <script src="./changelog.js?v=0.6.4-r1"></script>
-  <script src="./tierlist.js?v=0.6.4-r1"></script>
-  <script src="./filters.js?v=0.6.4-r1"></script>
-  <script src="./preference-games.js?v=0.6.4-r1"></script>
-  <script src="./pair-comparison.js?v=0.6.4-r1"></script>
-  <script src="./comparison-ranking.js?v=0.6.4-r1"></script>
-  <script src="./comparison-engine.js?v=0.6.4-r1"></script>
-  <script src="./tower.js?v=0.6.4-r1"></script>
-  <script src="./game-lobby.js?v=0.6.4-r1"></script>
-  <script src="./ordering-games.js?v=0.6.4-r1"></script>
-  <script src="./mix-campaign.js?v=0.6.4-r1"></script>
-  <script src="./mix-rounds.js?v=0.6.4-r1"></script>
-  <script src="./mix-results.js?v=0.6.4-r1"></script>
-  <script src="./game-loader.js?v=0.6.4-r1"></script>
+  <script src="./drag-insertion.js?v=0.6.5-r1"></script>
+  <script src="./quick-start.js?v=0.6.5-r1"></script>
+  <script src="./changelog.js?v=0.6.5-r1"></script>
+  <script src="./tierlist.js?v=0.6.5-r1"></script>
+  <script src="./filters.js?v=0.6.5-r1"></script>
+  <script src="./preference-games.js?v=0.6.5-r1"></script>
+  <script src="./pair-comparison.js?v=0.6.5-r1"></script>
+  <script src="./comparison-ranking.js?v=0.6.5-r1"></script>
+  <script src="./comparison-engine.js?v=0.6.5-r1"></script>
+  <script src="./tower.js?v=0.6.5-r1"></script>
+  <script src="./game-lobby.js?v=0.6.5-r1"></script>
+  <script src="./ordering-games.js?v=0.6.5-r1"></script>
+  <script src="./mix-campaign.js?v=0.6.5-r1"></script>
+  <script src="./mix-rounds.js?v=0.6.5-r1"></script>
+  <script src="./mix-results.js?v=0.6.5-r1"></script>
+  <script src="./game-loader.js?v=0.6.5-r1"></script>
 </body>
 </html>

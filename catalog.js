@@ -14,12 +14,17 @@ function fillFilters() {
   populateQuickFilters();
 };
 
+function hasDescriptiveName(c){
+  const name=c.name?.trim();
+  return Boolean(name&&!/^(?:unknown|desconocid[oa])(?:\s*#?\s*\d+)?$/iu.test(name));
+}
+
 function matchesCatalogInputs(c,query=els.search.value.trim().toLowerCase(),inputs=els){
   if(inputs.source.value&&c.source!==inputs.source.value)return false;
   if(inputs.category.value&&c.category!==inputs.category.value)return false;
   if(inputs.franchise.value&&!characterHasFranchise(c,inputs.franchise.value))return false;
-  if(inputs.identity.value==='identified'&&!c.identified)return false;
-  if(inputs.identity.value==='review'&&!c.needsReview)return false;
+  if(inputs.identity.value==='identified'&&!(publicPreview?hasDescriptiveName(c):c.identified))return false;
+  if(inputs.identity.value==='review'&&(publicPreview?hasDescriptiveName(c):!c.needsReview))return false;
   return !query||[c.name,...characterFranchises(c),c.category,c.rawGroup,c.rawLabel,c.originalFileName,c.relativePath]
     .filter(Boolean).join(' ').toLowerCase().includes(query);
 }

@@ -1,10 +1,38 @@
 // Base versions only. Dates from the private changelog and owner confirmations.
 const publicChanges=[
   [
+    "0.6.5",
+    "",
+    [
+      "Diálogos adaptables con cierre mediante Escape o clic en el fondo.",
+      "Panel de pendientes adaptado al espacio inicial de la ventana.",
+      "Fichas con franquicia, compañía, especie, grupo y categoría.",
+      "Catálogo web: filtros por nombre descriptivo.",
+    "Lista de tiers: etiquetas más legibles e indicadores de posición sobre la imagen.",
+      "Lista de tiers: reinicios de numeración por tier, también en exportaciones visuales.",
+      "Lista de tiers: expandir y colapsar todos los tiers y controles contextuales.",
+      "Carga directa del ranking del autor o de una lista JSON individual cuando la clasificación está vacía.",
+      "Juegos de preferencias: entrada al menú general sin abrir una partida."
+    ],
+    [
+      "Responsive dialogs with Escape and backdrop dismissal.",
+      "Initial unranked panel placement adapts to window space.",
+      "Character details include franchise, company, species, group and category.",
+      "Web catalog: filter characters by descriptive name.",
+    "Tier List: clearer labels and rank badges on the image.",
+      "Tier List: restart numbering at selected tiers, including in image exports.",
+      "Tier List: expand or collapse all tiers and use contextual controls.",
+      "Load the author’s ranking or an individual JSON backup directly when the tier list is empty.",
+      "Preference Games: open the lobby without entering a game."
+    ]
+  ],
+  [
     "0.6.4",
     "2026-12-28",
     [
-      "Guardado automático en este navegador.",
+      "Primera versión web disponible para el público.",
+      "Guardado automático en el navegador.",
+      "Inicio rápido: primera vista previa pública.",
       "Listas independientes con recuperación de la última lista eliminada.",
       "Modo temporal para trabajar en otra pestaña.",
       "Se conservan los puestos de fichas retiradas del catálogo.",
@@ -12,7 +40,9 @@ const publicChanges=[
       "Diálogo para crear y renombrar listas, con opción de partir del ranking del autor."
     ],
     [
-      "Automatic saving in this browser.",
+      "First web release available to the public.",
+      "Automatic saving within the browser.",
+      "Quick Start: first public preview.",
       "Independent lists with recovery of the last deleted list.",
       "Temporary mode for working in another tab.",
       "Removed characters keep their historical positions.",
@@ -29,7 +59,7 @@ const publicChanges=[
       "Ajuste de imagen para las tarjetas.",
       "Lista de tiers: panel inferior ajustable.",
       "Lista de tiers: indicador de inserción al arrastrar.",
-      "Inicio rápido: filtros independientes y muestras aleatorias.",
+      "Inicio rápido: primera implementación con filtros independientes y muestras aleatorias.",
       "Opción para cargar el ranking del autor."
     ],
     [
@@ -38,7 +68,7 @@ const publicChanges=[
       "Image fit options for cards.",
       "Tier List: added an adjustable bottom panel.",
       "Tier List: added insertion preview.",
-      "Quick Start: independent filters and random selections.",
+      "Quick Start: initial implementation with independent filters and random selections.",
       "Added the option to load the author's ranking."
     ]
   ],
@@ -258,10 +288,12 @@ const publicChanges=[
     "0.3.3",
     "",
     [
-      "Búsqueda global de personajes por metadatos."
+      "Búsqueda global de personajes por metadatos.",
+      "Primeros metadatos para filtrar por especie, franquicia y estudio."
     ],
     [
-      "Global character search by metadata."
+      "Global character search by metadata.",
+      "Initial metadata for species, franchise and studio filters."
     ]
   ],
   [
@@ -302,12 +334,12 @@ const publicChanges=[
     [
       "Altura del detalle ajustable.",
       "Visor ampliado con zoom.",
-      "Importación inicial de personajes de furry-husbandos-gigalist y male-furry-thoughts."
+      "Importación inicial de aproximadamente 2.120 personajes de furry-husbandos-gigalist y male-furry-thoughts."
     ],
     [
       "Resizable details.",
       "Enlarged viewer with zoom.",
-      "Initial character import from furry-husbandos-gigalist and male-furry-thoughts."
+      "Initial import of approximately 2,120 characters from furry-husbandos-gigalist and male-furry-thoughts."
     ]
   ],
   [

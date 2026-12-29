@@ -3,7 +3,7 @@ function webLibrary(){
   const scope='furry-tier-maker:'+new URL('.',location.href).pathname;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(scope):null;
   const tab=crypto.randomUUID(), peers=new Set();
-  const fresh=()=>({schemaVersion:1,appVersion:APP_VERSION,tiers:[],tierContents:{},settings:{panelPosition:'bottom'}});
+  const fresh=()=>({schemaVersion:1,appVersion:APP_VERSION,tiers:[],tierContents:{},settings:{panelPosition:initialPanelPosition()}});
   const item=(name='',id=crypto.randomUUID())=>({id,name});
   let db, index, release, ready=false, switching=false, disabled=false;
   let request=null, recovered=false;
@@ -281,6 +281,8 @@ function webLibrary(){
       const name=input.value.trim(),error=form.querySelector('p');
       if(!name){error.textContent='Escribe un nombre';input.focus();return}
       if(!primary()||switching){error.textContent='Modo temporal';return}
+      if(dialog.ariaBusy==='true')return;
+      dialog.ariaBusy='true';
       try{
         if(rename){
           await flush();
@@ -295,7 +297,7 @@ function webLibrary(){
           picker.onchange=async()=>{
             const file=picker.files[0];
             if(!file||!dialog.open||picker.disabled)return;
-            picker.disabled=true;
+            picker.disabled=true;dialog.ariaBusy='true';
             const submit=form.querySelector('[type=submit]');
             submit.disabled=true;
             try{
@@ -305,7 +307,7 @@ function webLibrary(){
               await importLists(text,name);
               dialog.close();
             }catch(e){console.error(e);error.textContent='No se pudo leer el respaldo'}
-            finally{submit.disabled=false;picker.remove()}
+            finally{dialog.ariaBusy='false';submit.disabled=false;picker.remove()}
           };
           picker.click();
           return;
@@ -315,7 +317,7 @@ function webLibrary(){
           await append([{name,project:fresh()}]);
         }
         dialog.close();
-      }catch(e){console.error(e);error.textContent='No se pudo cambiar de lista'}
+      }catch(e){console.error(e);error.textContent='No se pudo cambiar de lista'}finally{dialog.ariaBusy='false'}
     };
     dialog.onclose=()=>dialog.remove();
     document.body.append(dialog);
@@ -381,10 +383,12 @@ function webLibrary(){
       return;
     }
     const p=parseProjectBackup(text);
-    const n=asNew?0:await choose('Importar JSON',['Guardar como lista nueva','Sustituir lista activa']);
+    const direct=!asNew&&canReplaceEmptyList(state.project,{replacingProject:true});
+    const n=direct?1:asNew?0:await choose('Importar JSON',['Guardar como lista nueva','Sustituir lista activa']);
     if(n===0)return append([{name:asNew||language.translate('Lista importada'),project:p}]);
-    if(n===1&&await backupChoice('¿Sustituir la lista activa?')){
+    if(n===1&&(direct||await backupChoice('¿Sustituir la lista activa?'))){
       await change([], (s,m)=>{
+        if(direct&&!canReplaceEmptyList(state.project,{replacingProject:true}))throw Error('La lista activa ha cambiado');
         s.put(state.project,'backup:'+m.active);
         s.put(p,m.active);
       },true);

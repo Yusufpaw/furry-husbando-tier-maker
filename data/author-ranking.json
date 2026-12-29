@@ -101,7 +101,8 @@
       "id": "who-are-they",
       "name": "THEY LOOK HOT AF, WHO ARE THEY? (Instant attraction)",
       "color": "#ffff7b",
-      "order": 16
+      "order": 16,
+      "restartRanking": true
     },
     {
       "id": "okay-who-is-that",

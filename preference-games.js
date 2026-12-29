@@ -490,7 +490,17 @@ function ft030SwitchMode(mode){
   ft030UiMode=mode;
   const pref=mode==='preference';
   setMainView(mode);
-  if(pref){ft030FillTierSelectors();ft030RenderResumeBox();if(ft030EnsurePreferenceGame()?.session)ft030ShowGame();else ft030ShowSetup();}else if(mode==='tier')ft030DecorateTopFooters();
+  if(pref){
+    // Only explicit game actions resume a round. Navigation never starts A/B.
+    if(!$('#ft049aPreferenceHub'))ft049aInit();
+    ft030FillTierSelectors();
+    ft030RenderResumeBox();
+    ft049aShowHub();
+  }else{
+    const hub=$('#ft049aPreferenceHub');
+    if(hub)hub.hidden=true;
+    if(mode==='tier')ft030DecorateTopFooters();
+  }
 }
 function ft030SelectCard(container,attr,value){
   [...document.querySelectorAll(`${container} [${attr}]`)].forEach(b=>b.classList.toggle('active',b.getAttribute(attr)===value));
